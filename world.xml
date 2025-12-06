@@ -1,0 +1,94 @@
+<mujoco>
+	<compiler angle="radian" meshdir="./mesh" texturedir="./texture" />
+	<visual>
+		<quality shadowsize="8192" offsamples="8" numslices="64" numstacks="64" />
+		<headlight active="1" />
+		<rgba haze="0.15 0.25 0.35 1" />
+	</visual>
+	<option timestep="0.001" integrator="Euler" iterations="50" solver="Newton" impratio="5" noslip_iterations="5" tolerance="1e-8" cone="elliptic">
+		<flag actuation="enable" gravity="enable" warmstart="enable" />
+	</option>
+	<asset>
+		<texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="512" />
+		<texture name="plane" type="2d" builtin="checker" rgb1=".2 .3 .4" rgb2=".1 0.15 0.2" width="512" height="512" mark="cross" markrgb=".8 .8 .8" />
+		<material name="plane" reflectance="0.3" texture="plane" texrepeat="1 1" texuniform="true" />
+	</asset>
+	<include file="panda.xml" />
+	<worldbody>
+		<!-- Smaller, lower table -->
+		<!-- ==== TABLE WITH LEGS ==== -->
+		<body name="table" pos="0.30 0.00 0.27">
+			<!-- Table top (40 x 40 cm, 3 cm thick) -->
+			<!-- size = half-lengths: 0.20 → 40 cm, 0.015 → 3 cm -->
+			<geom name="table_top"
+				  type="box"
+				  pos="0 0 0.015"
+				  size="0.20 0.20 0.015"
+				  rgba="0.8 0.8 0.8 1"
+				  contype="1" conaffinity="1"
+				  friction="1.0 0.1 0.01" />
+
+			<!-- Legs (4 x slim boxes going down to the floor) -->
+			<!-- leg_half_height = 0.25 → leg length 0.5 m -->
+			<!-- put leg centers slightly inside the table corners -->
+
+			<!-- front-left leg -->
+			<geom name="leg_fl"
+				  type="box"
+				  pos=" 0.16  0.16 -0.25"
+				  size="0.01 0.01 0.25"
+				  rgba="0.8 0.8 0.8 1" />
+
+			<!-- front-right leg -->
+			<geom name="leg_fr"
+				  type="box"
+				  pos=" 0.16 -0.16 -0.25"
+				  size="0.01 0.01 0.25"
+				  rgba="0.8 0.8 0.8 1" />
+
+			<!-- back-left leg -->
+			<geom name="leg_bl"
+				  type="box"
+				  pos="-0.16  0.16 -0.25"
+				  size="0.01 0.01 0.25"
+				  rgba="0.8 0.8 0.8 1" />
+
+			<!-- back-right leg -->
+			<geom name="leg_br"
+				  type="box"
+				  pos="-0.16 -0.16 -0.25"
+				  size="0.01 0.01 0.25"
+				  rgba="0.8 0.8 0.8 1" />
+		</body>
+
+
+		<!-- Square threaded box on top of the table -->
+		<!-- table top z = 0.25 + 0.02 = 0.27
+         box half-height = 0.02  => center z = 0.27 + 0.02 = 0.29 -->
+		<!-- Square “threaded box” with an open hole in the middle -->
+		<!-- Body is anchored on the TABLE TOP at z = 0.27 -->
+		<!-- Square “threaded box” (bigger version) -->
+		<!-- Body anchored on the table top at z = 0.27 -->
+		<body name="threaded_box" pos="0.300458 -0.018 0.30" euler="0 0 0">
+			<inertial mass="0.2" pos="0 0 0.02"
+					  diaginertia="1e-03 1e-03 1e-03" />
+
+			<geom name="square_box_geom"
+				  type="mesh"
+				  mesh="square_box_mesh"
+				  rgba="0.9 0.8 0.1 1"
+				  contype="1" conaffinity="1"
+				  friction="1.0 0.1 0.01" />
+		</body>
+
+
+
+		<camera name="cam" mode="targetbody" pos="1 1 1" target="panda_hand" />
+		<light directional="true" diffuse=".2 .2 .2" specular="0 0 0" pos="0 1 5" dir="0 -1 -1" castshadow="false"/>
+		<light directional="false" diffuse=".8 .8 .8" specular="0.3 0.3 0.3" pos="0 -1 4" dir="0 0 -1" />
+		<light directional="true" diffuse="0 0 0" specular=".7 .7 .7" pos="0 3 3" dir="0 -3 -3" />
+
+		<geom name="floor" pos="0 0 0" group="1" size="0 0 .1" type="plane" material="plane" condim="3" />
+	</worldbody>
+
+</mujoco>
